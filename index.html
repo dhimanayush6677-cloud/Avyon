@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avyon™ — Beyond Ordinary</title>
+<meta name="description" content="Avyon™ is a Discord bot powered by intelligence, security and innovation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--fg:#f4f4f5;--mute:#8b8b92;--line:#26262b;--panel:#0d0d10}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:Outfit,system-ui,sans-serif;font-weight:300;line-height:1.6}
+a{color:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.wrap{max-width:960px;margin:0 auto;padding:0 22px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+nav .brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;font-size:1.15rem}
+nav .links{display:flex;gap:22px;font-size:.95rem;color:var(--mute)}
+nav .links a{text-decoration:none}
+nav .links a:hover{color:var(--fg)}
+.hero{padding:12vh 0 10vh}
+.hero h1{font-weight:800;font-size:clamp(3.4rem,15vw,9.5rem);line-height:.92;letter-spacing:-.04em}
+.hero h1 span{display:block;color:transparent;-webkit-text-stroke:1.5px var(--fg)}
+.hero p{max-width:34ch;margin-top:28px;font-size:1.2rem;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.btn{display:inline-block;padding:14px 26px;border-radius:999px;text-decoration:none;font-weight:600;border:1px solid var(--fg);transition:background .2s,color .2s}
+.btn.solid{background:var(--fg);color:#000}
+.btn.solid:hover{background:#fff}
+.btn.ghost:hover{background:var(--fg);color:#000}
+section{padding:70px 0;border-top:1px solid var(--line)}
+h2{font-weight:600;font-size:1.9rem;letter-spacing:-.02em;margin-bottom:26px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:34px}
+.feat h3{font-weight:600;font-size:1.25rem;margin-bottom:8px}
+.feat p{color:var(--mute)}
+.doc{max-width:64ch}
+.doc h3{font-weight:600;margin:22px 0 6px}
+.doc p,.doc li{color:var(--mute)}
+.doc ul{padding-left:20px}
+footer{padding:40px 0 60px;border-top:1px solid var(--line);color:var(--mute);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="#top" id="top">
+      <svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="18" fill="#fff"/><path d="M18 74 50 24l32 50h-17L50 50 35 74z" fill="#000"/></svg>
+      Avyon™
+    </a>
+    <div class="links">
+      <a href="#features">Features</a>
+      <a href="/login">Dashboard</a>
+      <a href="#terms">Terms</a>
+      <a href="#privacy">Privacy</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <h1>Beyond <span>Ordinary.</span></h1>
+    <p>Your ultimate Discord companion, powered by intelligence, security and innovation.</p>
+    <div class="btns">
+      <a class="btn solid" href="https://discord.com/oauth2/authorize?client_id=1572262926067441774&scope=bot%20applications.commands">Add to Discord</a>
+      <a class="btn ghost" href="/login">Dashboard</a>
+      <a class="btn ghost" href="https://discord.gg/5PZ5UFQhu">Join support server</a>
+    </div>
+  </header>
+
+  <section id="features">
+    <h2>What Avyon does</h2>
+    <div class="feat">
+      <div><h3>Intelligence</h3><p>Smart commands that save your moderators and members time.</p></div>
+      <div><h3>Security</h3><p>Keeps your server protected, with settings you control.</p></div>
+      <div><h3>Innovation</h3><p>New features ship regularly, shaped by feedback from the support server.</p></div>
+    </div>
+  </section>
+
+  <section id="terms">
+    <h2>Terms of Service</h2>
+    <div class="doc">
+      <p>By adding Avyon™ to a server, you agree to these terms.</p>
+      <h3>Use of the bot</h3>
+      <p>Use Avyon™ in line with Discord's Terms of Service and Community Guidelines. Do not use it to harass, spam, or break the law.</p>
+      <h3>Availability</h3>
+      <p>The bot is provided as is. Features may change, and downtime can happen.</p>
+      <h3>Removal</h3>
+      <p>We may block servers or users who abuse the bot. You can remove Avyon™ from your server at any time.</p>
+      <h3>Contact</h3>
+      <p>Questions? Join the <a href="https://discord.gg/5PZ5UFQhu">support server</a>.</p>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <h2>Privacy Policy</h2>
+    <div class="doc">
+      <h3>What we store</h3>
+      <ul>
+        <li>Server, channel, role and user IDs needed to run features.</li>
+        <li>Settings that server admins configure.</li>
+      </ul>
+      <h3>What we don't do</h3>
+      <p>We do not sell your data or share it with third parties. We do not read private messages.</p>
+      <h3>Deleting your data</h3>
+      <p>Remove the bot from your server and ask in the <a href="https://discord.gg/5PZ5UFQhu">support server</a> to delete stored data for it.</p>
+    </div>
+  </section>
+
+  <footer>© 2026 Avyon™. Not affiliated with Discord Inc.</footer>
+</div>
+</body>
+</html>
