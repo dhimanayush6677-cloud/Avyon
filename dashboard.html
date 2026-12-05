@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · Avyon™</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--panel:#0d0d10;--p2:#141418;--line:#26262b;--fg:#f4f4f5;--mute:#8b8b92;--side:#050507;--inv:#000;--emb:#2b2d31;--topbg:rgba(0,0,0,.9);--off:#2a2a30;--knob:#888;--inp:#000}
+:root[data-theme=light]{color-scheme:light;--bg:#fff;--panel:#f6f6f7;--p2:#ececee;--line:#dcdce0;--fg:#0a0a0b;--mute:#62626b;--side:#fafafa;--inv:#fff;--emb:#f2f3f5;--topbg:rgba(255,255,255,.9);--off:#cfcfd4;--knob:#fff;--inp:#fff}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font:300 1rem/1.6 Outfit,system-ui,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;padding:12px 16px;background:var(--topbg);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;text-decoration:none;color:inherit;margin-right:auto}
+.pill{font-size:.7rem;letter-spacing:.12em;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-weight:600}
+#menu{background:none;border:1px solid var(--line);border-radius:10px;width:40px;height:40px;font-size:1.2rem;cursor:pointer}
+.btn{border:1px solid var(--fg);background:var(--fg);color:var(--inv);font-weight:600;border-radius:999px;padding:9px 20px;cursor:pointer}
+.btn.ghost{background:none;color:var(--fg)}
+.side{position:fixed;z-index:20;top:0;bottom:0;left:0;width:300px;max-width:86vw;background:var(--side);border-right:1px solid var(--line);padding:18px 14px;overflow:auto;transform:translateX(-100%);transition:transform .25s}
+.open .side{transform:none}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:15;display:none}.open .ov{display:block}
+#srv{margin-bottom:6px}#srv .dds{padding:14px;background:var(--panel);border-radius:14px}
+.dd{position:relative;margin-top:6px}
+.dds{display:flex;justify-content:space-between;align-items:center;width:100%;padding:11px 13px;background:var(--inp);border:1px solid var(--line);border-radius:10px;cursor:pointer;text-align:left;transition:border-color .2s}
+.dds:hover,.dds[aria-expanded=true]{border-color:var(--mute)}
+.chev{flex:none;width:8px;height:8px;margin:0 4px 3px 10px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}
+.dds[aria-expanded=true] .chev{transform:rotate(-135deg) translate(-2px,-2px)}
+.ddm{position:absolute;z-index:8;left:0;right:0;top:calc(100% + 6px);max-height:240px;overflow:auto;background:var(--p2);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 16px 38px rgba(0,0,0,.45)}
+.ddo{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border-radius:9px;color:var(--fg);cursor:pointer}
+.ddo:hover,.ddo:focus{background:var(--line);outline:0}
+.ddo[aria-selected=true]{font-weight:600}.ddo[aria-selected=true]::after{content:"✓"}
+.grp{font-size:.72rem;letter-spacing:.2em;color:var(--mute);margin:20px 8px 8px;text-transform:uppercase;font-weight:600}
+.side nav button{display:flex;gap:14px;width:100%;align-items:center;background:none;border:0;border-radius:10px;padding:11px 12px;color:var(--mute);cursor:pointer;font-size:1rem;text-align:left}
+.side nav button span{width:22px;text-align:center}
+.side nav button:hover{color:var(--fg)}
+.side nav button[aria-current=true]{background:var(--p2);color:var(--fg);font-weight:600}
+main{padding:24px 18px 100px;min-width:0}
+h1{font-weight:800;font-size:2rem;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:2px 0 22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px}
+.card,.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card small{color:var(--mute)}.card b{display:block;font-size:2rem;font-weight:800}
+.box{margin-bottom:16px}.box h2{font-weight:600;font-size:1.1rem;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0;padding-top:0}.row span small{display:block;color:var(--mute)}
+.sw{position:relative;flex:none;width:46px;height:26px}
+.sw input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0;width:100%;height:100%}
+.sw i{position:absolute;inset:0;border-radius:99px;background:var(--off);transition:.2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--knob);transition:.2s}
+.sw input:checked+i{background:var(--fg)}.sw input:checked+i::after{left:23px;background:var(--inv)}
+.sw input:focus-visible+i{outline:2px solid #fff;outline-offset:2px}
+.f{display:block;color:var(--mute);margin:12px 0 0}
+.f input,.f select,.f textarea{display:block;width:100%;margin-top:6px;padding:11px 13px;background:var(--inp);border:1px solid var(--line);border-radius:10px}
+.f textarea{min-height:92px;resize:vertical}.f input[type=color]{height:44px;padding:4px}
+.two{display:grid;grid-template-columns:1fr 90px;gap:12px}
+.pv{background:var(--p2);border-radius:12px;padding:14px;display:flex;gap:12px}
+.av{flex:none;width:38px;height:38px;border-radius:50%;background:var(--fg);color:var(--inv);display:grid;place-items:center;font-weight:800}
+.pv>div{min-width:0}.pv b{font-weight:600}
+.ep{background:var(--emb);border-left:4px solid #fff;border-radius:6px;padding:12px 14px;max-width:440px;min-height:48px;margin-top:6px}
+.ep .et{display:block;font-weight:600;margin-bottom:4px}.ep .ed{white-space:pre-wrap;font-size:.95rem}
+.ep img{display:block;max-width:100%;border-radius:6px;margin-top:10px}.ep .ef{display:block;margin-top:10px;color:var(--mute)}
+#pt{white-space:pre-wrap}.d{color:var(--mute);font-size:.92rem}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:var(--fg);color:var(--inv);font-weight:600;padding:12px 22px;border-radius:999px;transition:.25s;pointer-events:none;z-index:30}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.tg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.tg button{border:0;background:none;width:36px;height:30px;border-radius:99px;cursor:pointer;font-size:1rem;color:var(--mute)}
+.tg button[aria-pressed=true]{background:var(--fg);color:var(--inv)}
+.bar{position:fixed;z-index:12;left:12px;right:12px;bottom:16px;max-width:560px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px 12px 20px;background:var(--p2);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:translateY(140%);visibility:hidden;transition:transform .25s,visibility .25s}
+.bar.show{transform:none;visibility:visible}.bar>div{display:flex;gap:8px;margin-left:auto}
+.note{color:var(--mute);font-size:.85rem;margin-top:24px}
+@media(min-width:900px){
+ .wrap{display:grid;grid-template-columns:280px 1fr;max-width:1100px;margin:0 auto}
+ .side{position:sticky;top:62px;height:calc(100vh - 62px);transform:none;width:auto;max-width:none;z-index:1}
+ #menu{display:none}.ov{display:none!important}main{padding:28px 28px 100px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header class="top">
+ <button id="menu" aria-label="Open menu">☰</button>
+ <a class="brand" href="index.html"><svg width="28" height="28" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="18" fill="#fff"/><path d="M18 74 50 24l32 50h-17L50 50 35 74z" fill="#000"/></svg>Avyon™ <span class="pill">DASHBOARD</span></a>
+ <div class="tg" role="group" aria-label="Theme"><button id="t-l" aria-label="Light mode" aria-pressed="false">☀</button><button id="t-d" aria-label="Dark mode" aria-pressed="true">☾</button></div>
+</header>
+<div class="ov" id="ov"></div>
+<div class="wrap">
+ <aside class="side">
+  <nav id="nav"></nav>
+ </aside>
+ <main id="main"></main>
+</div>
+<div class="bar" id="bar"><span>You have unsaved changes</span><div><button class="btn ghost" id="reset">Reset</button><button class="btn" id="save">Save changes</button></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+var $=function(s){return document.querySelector(s)};
+function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var S={},cur='Overview',main=$('#main');
+var CH=['#general','#announcements','#mod-logs','#welcome','None'],RO=['@Member','@Moderator','@Admin','None'];
+var M=[
+['AutoMod','◈','Catch spam, links and more automatically.',[['sw','Enable AutoMod','Master switch',1],['sw','Block links','',1],['sw','Block invites','',1],['sw','Anti-spam','',0],['sw','Excessive caps','',0],['sw','Mass mentions','',1],['sw','Bad words','Uses your blocked-word list',0],['sel','Punishment',['Delete only','Warn','Timeout','Kick']],['sel','Log channel',CH]]],
+['Automations','⚙','Things Avyon™ does for you.',[['sw','Auto-role on join','',0],['sel','Auto-role',RO],['sw','Auto-publish announcements','',0],['sw','Auto-thread in #general','',0]]],
+['Autoresponder','↩','Reply to trigger words automatically.',[['sw','Enable autoresponder','',1],['txt','Trigger','hello'],['area','Response','Hey {user}!'],['sw','Exact match only','',0]]],
+['CustomRole','♙','Let members make their own role.',[['sw','Allow custom roles','',0],['sw','Boosters only','',1],['sel','Place roles above',RO],['num','Max name length',24]]],
+['Fun','✦','Games and light-hearted commands.',[['sw','Enable fun commands','',1],['sw','8ball','',1],['sw','Memes','',1],['sw','Games','',1],['num','Cooldown (seconds)',5]]],
+['General','⌂','Basic bot settings.',[['txt','Prefix','!'],['sel','Language',['English','Hinglish']],['sw','Slash commands only','',0],['sw','Reply to mentions','',1]]],
+['Giveaway','✧','Run giveaways in your server.',[['sel','Default channel',CH],['num','Default winners',1],['sw','Ping a role on start','',0],['sel','Ping role',RO],['txt','Reaction emoji','🎉']]],
+['Leaderboard','▤','XP and levels for your members.',[['sw','Enable XP','',1],['num','XP per message',10],['num','Cooldown (seconds)',60],['sw','Announce level-ups','',1],['sel','Level-up channel',CH]]],
+['Logging','▣','Keep a record of what happens.',[['sel','Log channel',CH],['sw','Deleted messages','',1],['sw','Edited messages','',1],['sw','Member joins and leaves','',1],['sw','Voice activity','',0],['sw','Moderation actions','',1]]],
+['Moderation','⚖','Tools for your moderators.',[['sel','Mod log channel',CH],['sw','DM user on action','',1],['sw','Require a reason','',0],['num','Warns before timeout',3],['sel','Muted role',RO]]],
+['Music','♬','Play music in voice channels.',[['sw','Enable music','',1],['sel','DJ role',RO],['num','Default volume',50],['sw','24/7 mode','',0]]],
+['Ticket','▤','Support tickets for members.',[['sw','Enable tickets','',1],['sel','Panel channel',CH],['sel','Support role',RO],['sw','Save transcripts','',1],['num','Max open per user',1],['txt','Panel title','Need help?'],['area','Panel text','Click the button below to open a ticket.']]],
+['Utility','⌘','Handy tools, plus an embed sender.',[['sw','Snipe deleted messages','',0],['sw','AFK system','',1],['sw','Reminders','',1]]],
+['Vanity','◇','Reward members who show your link.',[['txt','Vanity text','/yourserver'],['sel','Reward role',RO],['sw','Check on status change','',1]]],
+['Welcomer','✧','Greet new members when they join.',[]]];
+
+function bind(k,e,p){if(k in S)e[p]=S[k];e.addEventListener(p=='checked'?'change':'input',function(){S[k]=e[p]})}
+function lf(l,e,hint){var x=h(e.classList.contains('dd')?'div':'label','f',l);if(hint)x.append(' ',h('small','',hint));x.append(e);return x}
+function closeDD(){document.querySelectorAll('.ddm').forEach(function(m){m.hidden=true;m.previousSibling.setAttribute('aria-expanded','false')})}
+document.addEventListener('click',function(e){if(!e.target.closest('.dd'))closeDD()});
+function dd(k,opts,cb,lbl){
+ var w=h('div','dd'),b=h('button','dds'),l=h('span'),m=h('div','ddm'),vs=opts.map(function(o){return typeof o=='string'?[o,o]:o});
+ b.type='button';b.setAttribute('aria-haspopup','listbox');b.setAttribute('aria-expanded','false');if(lbl)b.setAttribute('aria-label',lbl);
+ m.setAttribute('role','listbox');m.hidden=true;b.append(l,h('i','chev'));
+ w.value=k&&k in S?S[k]:vs[0][0];
+ function mark(){var c=vs.filter(function(x){return x[0]==w.value})[0]||vs[0];w.label=c[1];l.textContent=c[1];[].forEach.call(m.children,function(o){o.setAttribute('aria-selected',o.dataset.v==w.value)})}
+ function pick(v){w.value=v;if(k)S[k]=v;mark();closeDD();b.focus();w.dispatchEvent(new Event('change',{bubbles:true}));if(cb)cb(v)}
+ vs.forEach(function(o){var i=h('div','ddo',o[1]);i.setAttribute('role','option');i.tabIndex=-1;i.dataset.v=o[0];i.onclick=function(){pick(o[0])};m.append(i)});
+ b.onclick=function(){var was=m.hidden;closeDD();if(was){m.hidden=false;b.setAttribute('aria-expanded','true');(m.querySelector('[aria-selected=true]')||m.firstChild).focus()}};
+ m.onkeydown=function(e){var o=[].slice.call(m.children),i=o.indexOf(document.activeElement);
+  if(e.key=='ArrowDown'){o[Math.min(i+1,o.length-1)].focus();e.preventDefault()}
+  else if(e.key=='ArrowUp'){o[Math.max(i-1,0)].focus();e.preventDefault()}
+  else if(e.key=='Enter'||e.key==' '){if(i>=0)pick(o[i].dataset.v);e.preventDefault()}
+  else if(e.key=='Escape'){closeDD();b.focus()}
+  else if(e.key=='Tab')closeDD()};
+ w.append(b,m);mark();return w}
+function inp(k,t,v,max){var e=t=='area'?h('textarea'):h('input');if(t!='area')e.type=t;e.value=v;if(max)e.maxLength=max;bind(k,e,'value');return e}
+function sub(x){return x.replace(/\{user\}/g,'@NewMember').replace(/\{server\}/g,$('#srv').label)}
+function box(t){var b=h('div','box');if(t)b.append(h('h2','',t));return b}
+function sw(k,l,hint,on,cb){var r=h('div','row'),s=h('span','',l),w=h('label','sw'),i=h('input');
+ if(hint)s.append(h('small','',hint));i.type='checkbox';i.checked=!!on;i.setAttribute('aria-label',l);bind(k,i,'checked');
+ if(cb){i.addEventListener('change',function(){cb(i.checked)});cb(i.checked)}
+ w.append(i,h('i'));r.append(s,w);return r}
+function field(m,f){var k=m+'|'+f[1],t=f[0],e;
+ if(t=='sw')return sw(k,f[1],f[2],f[3]);
+ if(t=='sel')return lf(f[1],dd(k,f[2],null,f[1]));
+ return lf(f[1],inp(k,t=='num'?'number':t=='area'?'area':'text',f[2]))}
+function builder(k,dt,dd){var w=h('div'),p=h('div','ep'),g=h('div','two'),
+ t=inp(k+'t','text',dt,256),c=inp(k+'c','color','#ffffff'),d=inp(k+'d','area',dd,4096),
+ im=inp(k+'i','text','',500),f=inp(k+'f','text','Avyon™ · Beyond Ordinary',2048);
+ im.placeholder='https://...';g.append(lf('Title',t),lf('Color',c));
+ w.append(g,lf('Description',d),lf('Image URL',im,'(optional, https only)'),lf('Footer',f,'(optional)'));
+ function u(){p.textContent='';p.style.borderLeftColor=c.value;
+  function a(tg,x,cl){if(x)p.append(h(tg,cl,sub(x)))}
+  a('span',t.value,'et');a('div',d.value,'ed');
+  var v=im.value.trim();if(/^https:\/\//.test(v)){var g2=h('img');g2.src=v;g2.alt='';p.append(g2)}
+  a('small',f.value,'ef')}
+ w.addEventListener('input',u);u();return{w:w,p:p,get:function(){return{title:t.value,description:d.value,color:c.value,image:im.value.trim(),footer:f.value}}}}
+function welcome(m){
+ var b=box();b.append(sw('W|on','Send a welcome message','',1),field(m,['sel','Channel',CH]));
+ b.append(h('p','d','Turn on Message, Embed, or both. With both on, they go out together as one message. Use {user} and {server}.'));
+ var pt=h('div'),pt0=h('div'),n=h('div','d','Nothing will be sent. Turn on Message or Embed.'),
+  ta=inp('W|m','area','Welcome {user} to {server}! Read the rules and have fun.',2000),tx=lf('Text',ta),
+  bd=builder('WE','Welcome to {server}!','Hey {user}, glad you’re here. Read the rules and say hi!'),mo=1,eo=1;
+ pt.id='pt';
+ function prev(){pt.textContent=sub(ta.value);pt.hidden=!mo;bd.p.hidden=!eo;n.hidden=mo||eo}
+ ta.addEventListener('input',prev);
+ var b2=box();b2.append(sw('W|mt','Message','Plain text, shown above the embed',1,function(o){mo=o;tx.hidden=!o;prev()}),tx);
+ var b3=box();b3.append(sw('W|et','Embed','A card with title, color and image',1,function(o){eo=o;bd.w.hidden=!o;prev()}),bd.w);
+ var b4=box('Preview'),pv=h('div','pv'),col=h('div');col.append(h('b','','Avyon™'),pt,bd.p,n);
+ pv.append(h('div','av','A'),col);b4.append(pv);main.append(b,b2,b3,b4);prev()}
+function embedSender(m){var b=box('Send an embed');
+ var ch=dd(m+'|Channel',CH,null,'Channel'),bd=builder('EM','Server Rules','1. Be respectful.\n2. No spam or self-promo.\n3. Follow Discord’s Terms of Service.'),s=h('button','btn','Send embed');
+ s.style.marginTop='16px';
+ s.onclick=function(){if(!/\S/.test(bd.p.textContent)){toast('Add a title or description');return}
+  if(!LIVE){toast('Sent (demo)');return}
+  api('/api/guild/'+GID+'/embed',{method:'POST',body:JSON.stringify(Object.assign({channel:ch.value},bd.get()))}).then(function(r){toast(r.ok?'Embed sent':'Could not send. Check bot permissions.')}).catch(function(){toast('Could not send')})};
+ b.append(lf('Channel',ch),bd.w,h('p','d','Preview'),bd.p,s);main.append(b)}
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},1800)}
+function show(n){cur=n;main.textContent='';document.body.classList.remove('open');
+ document.querySelectorAll('#nav button').forEach(function(b){b.setAttribute('aria-current',b.dataset.n==n)});
+ if(n=='Overview'){main.append(h('h1','','Overview'),h('p','sub','A quick look at your server.'));
+  var c=h('div','cards');[['Members','1,284'],['Threats blocked','312'],['Commands used','4.8k']].forEach(function(x){var d=h('div','card');d.append(h('small','',x[0]),h('b','',x[1]));c.append(d)});
+  main.append.apply(main,LIVE?[h('p','sub','Choose a module from the menu to configure it.')]:[c,h('p','note','Demo data. Settings are not saved until the dashboard is connected to the bot.')]);window.scrollTo(0,0);return}
+ var m=M.filter(function(x){return x[0]==n})[0];
+ main.append(h('h1','',m[0]),h('p','sub',m[2]));
+ if(m[3].length){var b=box();m[3].forEach(function(f){b.append(field(n,f))});main.append(b)}
+ if(n=='Welcomer')welcome(n);if(n=='Utility')embedSender(n);window.scrollTo(0,0)}
+function nb(n,i){var b=h('button');b.dataset.n=n;b.append(h('span','',i),n);b.onclick=function(){show(n)};return b}
+var srv=dd(null,['Bloxyayu’s Server','Test Server'],function(){show(cur)},'Select a server');srv.id='srv';$('.side').insertBefore(srv,$('#nav'));
+var nav=$('#nav');nav.append(h('div','grp','Overview'),nb('Overview','⌂'),h('div','grp','Bot modules'));
+M.forEach(function(m){nav.append(nb(m[0],m[1]))});
+$('#menu').onclick=function(){document.body.classList.add('open')};
+$('#ov').onclick=function(){document.body.classList.remove('open')};
+var saved={};
+function dirty(){$('#bar').classList.add('show')}
+main.addEventListener('input',dirty);main.addEventListener('change',dirty);
+$('#save').onclick=function(){
+ function ok(){saved=JSON.parse(JSON.stringify(S));$('#bar').classList.remove('show')}
+ if(!LIVE){ok();toast('Saved (demo)');return}
+ api('/api/guild/'+GID,{method:'POST',body:JSON.stringify(collect())}).then(function(){ok();toast('Saved')}).catch(function(){toast('Could not save')})};
+$('#reset').onclick=function(){S=JSON.parse(JSON.stringify(saved));$('#bar').classList.remove('show');show(cur)};
+function theme(m){document.documentElement.dataset.theme=m;$('#t-l').setAttribute('aria-pressed',m=='light');$('#t-d').setAttribute('aria-pressed',m=='dark');try{localStorage.setItem('avyon-theme',m)}catch(e){}}
+var tm='dark';try{tm=localStorage.getItem('avyon-theme')||'dark'}catch(e){}
+$('#t-l').onclick=function(){theme('light')};$('#t-d').onclick=function(){theme('dark')};theme(tm);
+var LIVE=false,CSRF='',GID=null;
+var WD={'W|on':true,'W|mt':true,'W|et':true,'Welcomer|Channel':'','W|m':'Welcome {user} to {server}! Read the rules and have fun.','WEt':'Welcome to {server}!','WEc':'#ffffff','WEd':'Hey {user}, glad you’re here. Read the rules and say hi!','WEi':'','WEf':'Avyon™ · Beyond Ordinary'};
+function collect(){var o={},k;
+ M.forEach(function(m){m[3].forEach(function(f){k=m[0]+'|'+f[1];
+  o[k]=f[0]=='sw'?!!f[3]:f[0]=='sel'?(typeof f[2][0]=='string'?f[2][0]:f[2][0][0]):f[2]})});
+ for(k in WD)o[k]=WD[k];for(k in S)o[k]=S[k];return o}
+function api(p,o){o=o||{};o.credentials='same-origin';o.headers={'Content-Type':'application/json','X-CSRF':CSRF};
+ return fetch(p,o).then(function(r){if(r.status==401)throw 401;return r.json()})}
+function fill(a,l,p){a.length=0;a.push(['','None']);l.forEach(function(x){a.push([x.id,p+x.name])})}
+function msg(t,x,a){main.textContent='';main.append(h('h1','',t),h('p','sub',x));
+ if(a){var l=h('a','btn',a[0]);l.href=a[1];l.style.cssText='display:inline-block;text-decoration:none';main.append(l)}}
+function loadGuild(id){GID=id;return api('/api/guild/'+id).then(function(d){
+ if(d.bot_missing){msg('Add Avyon™','Avyon™ is not in this server yet.',['Add to server',d.invite]);return}
+ S=d.settings||{};saved=JSON.parse(JSON.stringify(S));fill(CH,d.channels,'#');fill(RO,d.roles,'@');
+ $('#bar').classList.remove('show');show(cur)})}
+api('/api/me').then(function(d){CSRF=d.csrf;LIVE=true;return api('/api/guilds')}).then(function(g){
+ if(!g.length){msg('No servers','You need the Manage Server permission in a server to use the dashboard.');return}
+ var n=dd(null,g.map(function(x){return[x.id,x.name]}),loadGuild,'Select a server');n.id='srv';srv.replaceWith(n);srv=n;
+ return loadGuild(g[0].id)
+}).catch(function(e){if(e===401)msg('Log in','Log in with Discord to manage your servers.',['Log in with Discord','/login']);else show('Overview')});
+</script></body></html>
