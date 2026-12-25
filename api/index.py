@@ -183,6 +183,16 @@ def send_embed(gid):
     if str(d.get("footer", "")).strip():
         e["footer"] = {"text": str(d["footer"])[:2048]}
     if str(d.get("image", "")).startswith("https://"):
-        e["image"] = {"url": d["image"]}
+        e["image"] = {"url": d["image"]
     x = requests.post(f"{API}/channels/{d['channel']}/messages", headers=BOT, json={"embeds": [e]}, timeout=10)
     return jsonify(ok=x.status_code == 200), (200 if x.status_code == 200 else 502)
+  @app.route("/api/health")
+def health():
+    names = ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "DISCORD_BOT_TOKEN", "REDIRECT_URI",
+             "SECRET_KEY", "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"]
+    out = {n: bool(os.getenv(n)) for n in names}
+    try:
+        out["redis"] = r("PING")
+    except Exception as e:
+        out["redis"] = "error: " + type(e).__name__
+    return jsonify(out)
