@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avyon™ — Beyond Ordinary</title>
+<meta name="description" content="Avyon™ is a Discord bot powered by intelligence, security and innovation.">
+<link rel="icon" href="logo.gif">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--fg:#f4f4f5;--mute:#8b8b92;--line:#26262b;--panel:#0b0b0e}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{background:var(--bg);color:var(--fg);font:300 1rem/1.65 Outfit,system-ui,sans-serif;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+nav{position:sticky;top:0;z-index:10;background:rgba(0,0,0,.72);backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .3s}
+nav.s{border-color:var(--line)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;height:68px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.2rem;text-decoration:none}
+.brand img{width:36px;height:36px;border-radius:10px;object-fit:cover}
+.links{display:flex;align-items:center;gap:22px;font-size:.95rem;color:var(--mute)}
+.links a{text-decoration:none;transition:color .2s}.links a:hover{color:var(--fg)}
+.btn{display:inline-block;padding:13px 26px;border-radius:999px;text-decoration:none;font-weight:600;border:1px solid var(--fg);transition:background .2s,color .2s,transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.solid{background:var(--fg);color:#000}.btn.ghost:hover{background:var(--fg);color:#000}
+.btn.sm{padding:8px 18px;font-size:.9rem}
+.hero{text-align:center;padding:9vh 0 10vh;position:relative}
+.hero::before{content:"";position:absolute;left:50%;top:0;width:620px;max-width:140vw;height:620px;transform:translateX(-50%);background:radial-gradient(circle,rgba(255,255,255,.12),transparent 62%);pointer-events:none}
+.hero-logo{position:relative;width:min(300px,70vw);height:auto;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent);mask-image:radial-gradient(closest-side,#000 62%,transparent);animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.hero h1{position:relative;font-weight:800;font-size:clamp(3rem,13vw,7.5rem);line-height:.95;letter-spacing:-.04em;margin-top:8px}
+.hero h1 span{display:block;color:transparent;-webkit-text-stroke:1.5px var(--fg)}
+.hero p{position:relative;max-width:36ch;margin:26px auto 0;font-size:1.2rem;color:var(--mute)}
+.btns{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:34px}
+section{padding:90px 0;border-top:1px solid var(--line)}
+.kick{font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);font-weight:600;margin-bottom:10px}
+h2{font-weight:800;font-size:clamp(1.9rem,6vw,3rem);letter-spacing:-.03em;line-height:1.1;margin-bottom:34px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px;transition:border-color .25s,transform .25s}
+.card:hover{border-color:#55555d;transform:translateY(-4px)}
+.card .n{font-size:.8rem;color:var(--mute);letter-spacing:.15em}
+.card h3{font-weight:600;font-size:1.3rem;margin:10px 0 6px}.card p{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{padding:10px 20px;border:1px solid var(--line);border-radius:999px;background:var(--panel);transition:background .2s,color .2s,border-color .2s}
+.chip:hover{background:var(--fg);color:#000;border-color:var(--fg)}
+.cta{text-align:center}.cta p{color:var(--mute);max-width:44ch;margin:-14px auto 28px}
+.doc{max-width:64ch}.doc h3{font-weight:600;margin:22px 0 6px}.doc p,.doc li{color:var(--mute)}.doc ul{padding-left:20px}
+footer{padding:36px 0 56px;border-top:1px solid var(--line);color:var(--mute);font-size:.9rem;text-align:center}
+.js .rv{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.js .rv.in{opacity:1;transform:none}
+@media(max-width:640px){.links a:not(.btn){display:none}section{padding:64px 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-logo{animation:none}.js .rv{opacity:1;transform:none;transition:none}.btn,.card{transition:none}}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<nav id="nav"><div class="wrap">
+  <a class="brand" href="#top" id="top"><img src="logo.gif" alt="">Avyon™</a>
+  <div class="links">
+    <a href="#features">Features</a><a href="#modules">Modules</a><a href="#terms">Terms</a><a href="#privacy">Privacy</a>
+    <a class="btn solid sm" href="/login">Dashboard</a>
+  </div>
+</div></nav>
+
+<main>
+<header class="hero"><div class="wrap">
+  <img class="hero-logo" src="logo.gif" width="378" height="250" alt="Avyon logo">
+  <h1 class="rv">Beyond <span>Ordinary.</span></h1>
+  <p class="rv" style="--d:.12s">Your ultimate Discord companion, powered by intelligence, security and innovation.</p>
+  <div class="btns rv" style="--d:.24s">
+    <a class="btn solid" href="https://discord.com/oauth2/authorize?client_id=1572262926067441774&scope=bot%20applications.commands">Add to Discord</a>
+    <a class="btn ghost" href="/login">Dashboard</a>
+    <a class="btn ghost" href="https://discord.gg/5PZ5UFQhu">Support server</a>
+  </div>
+</div></header>
+
+<section id="features"><div class="wrap">
+  <div class="kick rv">Why Avyon™</div><h2 class="rv">Built to look after your server.</h2>
+  <div class="three">
+    <div class="card rv"><span class="n">01</span><h3>Intelligence</h3><p>Smart commands and automations that save your moderators and members time.</p></div>
+    <div class="card rv" style="--d:.1s"><span class="n">02</span><h3>Security</h3><p>Keeps your server protected, with every setting in your hands.</p></div>
+    <div class="card rv" style="--d:.2s"><span class="n">03</span><h3>Innovation</h3><p>New features ship regularly, shaped by feedback from the support server.</p></div>
+  </div>
+</div></section>
+
+<section id="modules"><div class="wrap">
+  <div class="kick rv">Modules</div><h2 class="rv">Everything in one bot.</h2>
+  <div class="chips rv">
+    <span class="chip">AutoMod</span><span class="chip">Automations</span><span class="chip">Autoresponder</span><span class="chip">CustomRole</span><span class="chip">Fun</span><span class="chip">Giveaway</span><span class="chip">Leaderboard</span><span class="chip">Logging</span><span class="chip">Moderation</span><span class="chip">Music</span><span class="chip">Ticket</span><span class="chip">Utility</span><span class="chip">Vanity</span><span class="chip">Welcomer</span>
+  </div>
+</div></section>
+
+<section id="manage"><div class="wrap cta">
+  <div class="kick rv">Dashboard</div><h2 class="rv">Control it all from one place.</h2>
+  <p class="rv">Log in with Discord, pick your server and change settings in a few taps.</p>
+  <div class="rv"><a class="btn solid" href="/login">Open dashboard</a></div>
+</div></section>
+
+<section id="terms"><div class="wrap">
+  <h2 class="rv">Terms of Service</h2>
+  <div class="doc rv">
+    <p>By adding Avyon™ to a server, you agree to these terms.</p>
+    <h3>Use of the bot</h3><p>Use Avyon™ in line with Discord’s Terms of Service and Community Guidelines. Do not use it to harass, spam, or break the law.</p>
+    <h3>Availability</h3><p>The bot is provided as is. Features may change, and downtime can happen.</p>
+    <h3>Removal</h3><p>We may block servers or users who abuse the bot. You can remove Avyon™ from your server at any time.</p>
+    <h3>Contact</h3><p>Questions? Join the <a href="https://discord.gg/5PZ5UFQhu">support server</a>.</p>
+  </div>
+</div></section>
+
+<section id="privacy"><div class="wrap">
+  <h2 class="rv">Privacy Policy</h2>
+  <div class="doc rv">
+    <h3>What we store</h3>
+    <ul><li>Server, channel, role and user IDs needed to run features.</li><li>Settings that server admins configure in the dashboard.</li></ul>
+    <h3>Dashboard login</h3><p>When you log in, we read your Discord username and the list of servers you manage. We use this only to show you the servers you can configure.</p>
+    <h3>What we don’t do</h3><p>We do not sell your data or share it with third parties. We do not read private messages.</p>
+    <h3>Deleting your data</h3><p>Remove the bot from your server and ask in the <a href="https://discord.gg/5PZ5UFQhu">support server</a> to delete stored data for it.</p>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">© 2026 Avyon™. Not affiliated with Discord Inc.</div></footer>
+
+<script>
+var nav=document.getElementById('nav');
+addEventListener('scroll',function(){nav.classList.toggle('s',scrollY>10)},{passive:true});
+var els=document.querySelectorAll('.rv');
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+  els.forEach(function(e){io.observe(e)});
+}else{els.forEach(function(e){e.classList.add('in')})}
+</script>
+</body>
+</html>
