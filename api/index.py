@@ -1,39 +1,100 @@
 import os, json, secrets
+from datetime import datetime, timedelta, timezone
 from functools import wraps
 from urllib.parse import urlencode
 
 import requests
 from flask import Flask, jsonify, redirect, request, session, abort, g
 
-CLIENT_ID = os.environ["DISCORD_CLIENT_ID"]
-CLIENT_SECRET = os.environ["DISCORD_CLIENT_SECRET"]
-BOT_TOKEN = os.environ["DISCORD_BOT_TOKEN"]
-REDIRECT_URI = os.environ["REDIRECT_URI"]  # https://avyon-dash.vercel.app/callback
-REDIS_URL = os.environ["UPSTASH_REDIS_REST_URL"]
-REDIS_TOKEN = os.environ["UPSTASH_REDIS_REST_TOKEN"]
+
+def env(*names):
+    for n in names:
+        v = os.environ.get(n, "").strip()
+        if v:
+            return v
+    return ""
+
+
+CLIENT_ID = env("DISCORD_CLIENT_ID", "CLIENT_ID")
+CLIENT_SECRET = env("DISCORD_CLIENT_SECRET", "CLIENT_SECRET")
+BOT_TOKEN = env("DISCORD_BOT_TOKEN", "BOT_TOKEN", "TOKEN")
+REDIRECT_URI = env("REDIRECT_URI")  # https://your-site.vercel.app/callback
+SECRET_KEY = env("SECRET_KEY")
+SB_URL = env("SUPABASE_URL").rstrip("/")
+SB_KEY = env("SUPABASE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY")
+REQUIRED = {"DISCORD_CLIENT_ID": CLIENT_ID, "DISCORD_CLIENT_SECRET": CLIENT_SECRET,
+            "DISCORD_BOT_TOKEN": BOT_TOKEN, "REDIRECT_URI": REDIRECT_URI, "SECRET_KEY": SECRET_KEY,
+            "SUPABASE_URL": SB_URL, "SUPABASE_SECRET_KEY": SB_KEY}
 API = "https://discord.com/api/v10"
 BOT = {"Authorization": f"Bot {BOT_TOKEN}"}
 
 app = Flask(__name__, static_folder=None)
-app.secret_key = os.environ["SECRET_KEY"]
+app.secret_key = SECRET_KEY or "unset"
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
                   SESSION_COOKIE_SECURE=REDIRECT_URI.startswith("https"))
 
 
-def r(*cmd):
-    """Run one Redis command on Upstash over REST."""
-    resp = requests.post(REDIS_URL, headers={"Authorization": f"Bearer {REDIS_TOKEN}"},
-                         json=[str(c) for c in cmd], timeout=8).json()
-    if "error" in resp:
-        raise RuntimeError(resp["error"])
-    return resp.get("result")
+@app.before_request
+def check_env():
+    missing = [n for n, v in REQUIRED.items() if not v]
+    if missing and request.path != "/api/health":
+        return jsonify(error="missing environment variables", missing=missing), 500
+
+
+# ---- tiny key-value store on Supabase (table "kv") ----
+def sb(extra=None):
+    h = {"apikey": SB_KEY}
+    if SB_KEY.startswith("eyJ"):
+        h["Authorization"] = f"Bearer {SB_KEY}"
+    h.update(extra or {})
+    return h
+
+
+def kv_get(key):
+    x = requests.get(f"{SB_URL}/rest/v1/kv", headers=sb(), timeout=8,
+                     params={"key": f"eq.{key}", "select": "value,expires_at"})
+    x.raise_for_status()
+    rows = x.json()
+    if not rows:
+        return None
+    exp = rows[0].get("expires_at")
+    if exp:
+        try:
+            if datetime.fromisoformat(exp.replace("Z", "+00:00")) < datetime.now(timezone.utc):
+                return None
+        except ValueError:
+            pass
+    return rows[0]["value"]
+
+
+def kv_set(key, value, ttl=None):
+    exp = (datetime.now(timezone.utc) + timedelta(seconds=ttl)).isoformat() if ttl else None
+    x = requests.post(f"{SB_URL}/rest/v1/kv", params={"on_conflict": "key"}, timeout=8,
+                      headers=sb({"Prefer": "resolution=merge-duplicates,return=minimal"}),
+                      json={"key": key, "value": value, "expires_at": exp})
+    x.raise_for_status()
+
+
+def kv_del(key):
+    requests.delete(f"{SB_URL}/rest/v1/kv", headers=sb(), params={"key": f"eq.{key}"}, timeout=8)
+
+
+@app.route("/api/health")
+def health():
+    out = {n: bool(v) for n, v in REQUIRED.items()}
+    try:
+        kv_get("health")
+        out["database"] = "ok"
+    except Exception as e:
+        out["database"] = "error: " + type(e).__name__
+    return jsonify(out)
 
 
 def api(f):
     @wraps(f)
     def w(*a, **k):
         sid = session.get("sid")
-        raw = r("GET", f"sess:{sid}") if sid else None
+        raw = kv_get(f"sess:{sid}") if sid else None
         if not raw:
             return jsonify(error="login"), 401
         g.s = json.loads(raw)
@@ -97,7 +158,7 @@ def login():
 
 @app.route("/invite")
 def invite():
-    # Add the bot to a server AND log the user in, then /callback sends them to the dashboard.
+    # Add the bot to a server AND log the user in; /callback then opens the dashboard.
     extra = {"permissions": os.environ["BOT_PERMISSIONS"]} if os.getenv("BOT_PERMISSIONS") else {}
     return discord_auth("bot applications.commands identify guilds", extra)
 
@@ -117,7 +178,7 @@ def callback():
     sid = secrets.token_urlsafe(24)
     data = {"user": {"id": me["id"], "name": me.get("global_name") or me["username"]},
             "token": token, "csrf": secrets.token_urlsafe(16)}
-    r("SET", f"sess:{sid}", json.dumps(data), "EX", 604800)
+    kv_set(f"sess:{sid}", json.dumps(data), 604800)
     session.clear()
     session["sid"] = sid
     return redirect("/dashboard")
@@ -126,7 +187,7 @@ def callback():
 @app.route("/logout")
 def logout():
     if session.get("sid"):
-        r("DEL", f"sess:{session['sid']}")
+        kv_del(f"sess:{session['sid']}")
     session.clear()
     return redirect("/")
 
@@ -149,7 +210,7 @@ def guild(gid):
     require_guild(gid)
     if request.method == "POST":
         check_csrf()
-        r("SET", f"guild:{gid}", json.dumps(clean(request.get_json(silent=True))))
+        kv_set(f"guild:{gid}", json.dumps(clean(request.get_json(silent=True))))
         return jsonify(ok=True)
     channels = guild_channels(gid)
     if channels is None:
@@ -160,7 +221,7 @@ def guild(gid):
     x = requests.get(f"{API}/guilds/{gid}/roles", headers=BOT, timeout=10)
     roles = [{"id": i["id"], "name": i["name"]} for i in (x.json() if x.status_code == 200 else [])
              if i["name"] != "@everyone" and not i.get("managed")]
-    raw = r("GET", f"guild:{gid}")
+    raw = kv_get(f"guild:{gid}")
     return jsonify(settings=json.loads(raw) if raw else {}, channels=channels, roles=roles)
 
 
@@ -183,16 +244,6 @@ def send_embed(gid):
     if str(d.get("footer", "")).strip():
         e["footer"] = {"text": str(d["footer"])[:2048]}
     if str(d.get("image", "")).startswith("https://"):
-        e["image"] = {"url": d["image"]
+        e["image"] = {"url": d["image"]}
     x = requests.post(f"{API}/channels/{d['channel']}/messages", headers=BOT, json={"embeds": [e]}, timeout=10)
     return jsonify(ok=x.status_code == 200), (200 if x.status_code == 200 else 502)
-  @app.route("/api/health")
-def health():
-    names = ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "DISCORD_BOT_TOKEN", "REDIRECT_URI",
-             "SECRET_KEY", "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"]
-    out = {n: bool(os.getenv(n)) for n in names}
-    try:
-        out["redis"] = r("PING")
-    except Exception as e:
-        out["redis"] = "error: " + type(e).__name__
-    return jsonify(out)
