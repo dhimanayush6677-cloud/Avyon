@@ -87,6 +87,10 @@ def health():
         out["database"] = "ok"
     except Exception as e:
         out["database"] = "error: " + type(e).__name__
+        resp = getattr(e, "response", None)
+        if resp is not None:
+            out["status"] = resp.status_code
+            out["detail"] = resp.text[:200]
     return jsonify(out)
 
 
@@ -168,11 +172,11 @@ def callback():
     if request.args.get("error"):
         return redirect("/")
     if not request.args.get("code") or request.args.get("state") != session.get("state"):
-        abort(400)
+        return "Login failed: your session expired or cookies are blocked. Go back to the home page and try again.", 400
     t = requests.post(f"{API}/oauth2/token", timeout=10, auth=(CLIENT_ID, CLIENT_SECRET), data={
         "grant_type": "authorization_code", "code": request.args["code"], "redirect_uri": REDIRECT_URI})
     if t.status_code != 200:
-        abort(400)
+        return f"Login failed: Discord replied {t.status_code} {t.text[:200]}", 400
     token = t.json()["access_token"]
     me = requests.get(f"{API}/users/@me", headers={"Authorization": f"Bearer {token}"}, timeout=10).json()
     sid = secrets.token_urlsafe(24)
